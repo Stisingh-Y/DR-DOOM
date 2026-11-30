@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for replacing the failing starter-only Admin login with a First-Time Admin Setup Wizard, inline error feedback, show/hide password controls, partial env sync, and live JWT session synchronization.",
+  "updatedAt":  "2026-11-20T06:54:36.594084558Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

@@ -1,0 +1,508 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #050706;
+  --color-surface: #101713;
+  --color-primary: #0F7A4A;
+  --color-accent: #39E58C;
+  --color-muted: #B8BEC2;
+  --color-ink: #F1F4F2;
+
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Oswald', 'Outfit', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark tactical scrollbar */
+* {
+  scrollbar-color: var(--color-primary) var(--color-surface);
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Accent focus for form fields (unlayered so it wins over focus:outline-none utilities) */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Shared motion system
+   Scroll reveal and stagger follow the reference's 0.6s
+   cubic-bezier(0.22, 1, 0.36, 1) translateY(24px) behaviour.
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Hero video: crop the letterbox baked into the source clip so the
+   footage fills the hero without stretching. Falls back to the full
+   frame with object-fit: cover on browsers without object-view-box. */
+.hero-video {
+  object-view-box: inset(12.7% 0 12.8% 0);
+}
+
+/* Hidden state is applied only after JS has successfully installed
+   the observer, so content stays visible if animation code fails. */
+html.js-anim [data-reveal] {
+  opacity: 0;
+}
+
+html.js-anim [data-reveal][data-revealed] {
+  animation: anim-reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes anim-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Gentle floating for hero/decorative elements. */
+[data-float] {
+  animation: anim-float-y 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes anim-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Countdown split-flip digits. */
+.flip-stage {
+  perspective: 420px;
+}
+
+.flip-digit {
+  display: block;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  animation: anim-flip-digit 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes anim-flip-digit {
+  0% { transform: rotateX(-88deg); opacity: 0.3; }
+  55% { transform: rotateX(10deg); opacity: 1; }
+  100% { transform: rotateX(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-digit {
+    animation: none;
+  }
+}
+
+/* Full-bleed images get a tiny scale so the float never exposes
+   the section background at the edges. */
+img[data-float] {
+  animation-name: anim-float-cover;
+}
+
+@keyframes anim-float-cover {
+  0%, 100% { transform: translateY(0) scale(1.04); }
+  50% { transform: translateY(-10px) scale(1.04); }
+}
+
+/* Soft card lift on hover (pointer devices only). */
+@media (hover: hover) and (pointer: fine) {
+  main [data-hover-lift] {
+    transition-property: transform, box-shadow, color, border-color, background-color;
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  main [data-hover-lift]:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  }
+}
+
+/* Client-side route fade. */
+.page-enter {
+  animation: anim-page-enter 0.4s ease-out both;
+}
+
+@keyframes anim-page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.js-anim [data-reveal],
+  html.js-anim [data-reveal][data-revealed] {
+    opacity: 1;
+    animation: none;
+  }
+  [data-float],
+  .page-enter {
+    animation: none;
+  }
+  main [data-hover-lift] {
+    transition: none;
+  }
+  main [data-hover-lift]:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   Home sections backdrop
+   A single continuous image behind everything below the hero, with a dark
+   readability layer and slow green flame glows rising from the lower edges.
+   ========================================================================== */
+.home-sections {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.home-sections__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/section-bg.jpg');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  pointer-events: none;
+}
+
+.home-sections__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 7, 6, 0.9) 0%,
+      rgba(5, 7, 6, 0.8) 22%,
+      rgba(5, 7, 6, 0.84) 100%
+    ),
+    radial-gradient(115% 68% at 50% 0%, rgba(5, 7, 6, 0.42), rgba(5, 7, 6, 0.86) 78%);
+}
+
+.home-flames {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-flames::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(57, 229, 140, 0.16),
+    rgba(15, 122, 74, 0.07) 46%,
+    transparent 82%
+  );
+}
+
+.flame {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(42px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.flame--left {
+  left: -12%;
+  bottom: -24%;
+  width: 46%;
+  height: 82%;
+  opacity: 0.42;
+  background:
+    radial-gradient(ellipse at 55% 80%, rgba(57, 229, 140, 0.5), rgba(15, 122, 74, 0.24) 46%, transparent 74%);
+  animation: anim-flame-left 21s ease-in-out infinite alternate;
+}
+
+.flame--right {
+  right: -12%;
+  bottom: -22%;
+  width: 44%;
+  height: 78%;
+  opacity: 0.38;
+  background:
+    radial-gradient(ellipse at 45% 80%, rgba(57, 229, 140, 0.46), rgba(15, 122, 74, 0.22) 48%, transparent 76%);
+  animation: anim-flame-right 25s ease-in-out infinite alternate;
+}
+
+.flame--bottom-a {
+  left: -6%;
+  right: -6%;
+  bottom: -32%;
+  height: 58%;
+  opacity: 0.38;
+  background:
+    radial-gradient(34% 62% at 20% 88%, rgba(57, 229, 140, 0.34), transparent 72%),
+    radial-gradient(30% 74% at 40% 92%, rgba(57, 229, 140, 0.28), transparent 74%),
+    radial-gradient(38% 66% at 62% 86%, rgba(57, 229, 140, 0.3), transparent 72%),
+    radial-gradient(28% 58% at 82% 92%, rgba(15, 122, 74, 0.32), transparent 76%);
+  animation: anim-flame-lift 19s ease-in-out infinite alternate;
+}
+
+.flame--bottom-b {
+  left: 14%;
+  right: 8%;
+  bottom: -26%;
+  height: 42%;
+  opacity: 0.3;
+  background:
+    radial-gradient(36% 68% at 28% 90%, rgba(15, 122, 74, 0.34), transparent 74%),
+    radial-gradient(40% 74% at 54% 88%, rgba(57, 229, 140, 0.26), transparent 74%),
+    radial-gradient(32% 60% at 78% 92%, rgba(57, 229, 140, 0.24), transparent 76%);
+  animation: anim-flame-lift 27s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes anim-flame-left {
+  0% {
+    transform: translate3d(0, 3%, 0) scale(1);
+    opacity: 0.32;
+  }
+  55% {
+    transform: translate3d(2.5%, -2%, 0) scale(1.07);
+    opacity: 0.46;
+  }
+  100% {
+    transform: translate3d(-1%, -7%, 0) scale(1.02);
+    opacity: 0.34;
+  }
+}
+
+@keyframes anim-flame-right {
+  0% {
+    transform: translate3d(0, 2%, 0) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(-2.5%, -3%, 0) scale(1.08);
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(1%, -6%, 0) scale(1.03);
+    opacity: 0.32;
+  }
+}
+
+@keyframes anim-flame-lift {
+  0% {
+    transform: translate3d(0, 4%, 0) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(1.5%, -2%, 0) scale(1.05);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-1%, -7%, 0) scale(1.02);
+    opacity: 0.3;
+  }
+}
+
+.home-sections[data-paused='true'] .flame {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  .home-sections__bg {
+    background-attachment: scroll;
+  }
+
+  .home-flames {
+    opacity: 0.64;
+  }
+
+  .flame {
+    filter: blur(34px);
+  }
+
+  .flame--left,
+  .flame--right {
+    width: 58%;
+    opacity: 0.28;
+  }
+
+  .flame--bottom-a {
+    opacity: 0.3;
+  }
+
+  .flame--bottom-b {
+    opacity: 0.24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-sections__bg {
+    background-attachment: scroll;
+  }
+
+  .flame {
+    animation: none !important;
+    opacity: 0.22;
+  }
+}
+
+/* ==========================================================================
+   Shared page backdrop
+   Sticky scene keeps the single cover image steady while the page scrolls,
+   including touch devices, and stays clipped to the page above the footer.
+   ========================================================================== */
+.page-bg {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+}
+
+.page-bg__scene {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100dvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100dvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-bg__image {
+  position: absolute;
+  inset: 0;
+  background-image: url('/page-bg.jpg');
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.page-bg__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 7, 6, 0.88) 0%,
+      rgba(5, 7, 6, 0.8) 34%,
+      rgba(5, 7, 6, 0.88) 100%
+    ),
+    radial-gradient(120% 78% at 50% 8%, rgba(5, 7, 6, 0.38), rgba(5, 7, 6, 0.9) 72%);
+}
+
+.page-bg__flames {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-bg__flames::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(
+    to top,
+    rgba(57, 229, 140, 0.14),
+    rgba(15, 122, 74, 0.06) 48%,
+    transparent 82%
+  );
+}
+
+.page-bg__content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  .page-bg__flames {
+    opacity: 0.58;
+  }
+}

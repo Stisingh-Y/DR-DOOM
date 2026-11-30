@@ -1,0 +1,6 @@
+{
+  "name": "DOOMSDAY",
+  "description": "Modern heavyweight cotton T-shirt e-commerce storefront with full admin catalog management, Razorpay Indian payments, and Shiprocket shipping integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
