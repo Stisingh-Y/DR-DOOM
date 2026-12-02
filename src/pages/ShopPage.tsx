@@ -98,7 +98,7 @@ export function ShopPage({ queryString, navigate }: ShopPageProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative w-full sm:w-64 sm:flex-1">
             <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -122,7 +122,7 @@ export function ShopPage({ queryString, navigate }: ShopPageProps) {
             aria-label="Sort products"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="px-3 py-2 bg-surface border border-primary/40 text-sm text-ink focus:outline-none focus:border-accent"
+            className="max-w-full px-3 py-2 bg-surface border border-primary/40 text-sm text-ink focus:outline-none focus:border-accent"
           >
             <option value="newest">Sort: Newest</option>
             <option value="popular">Sort: Popularity</option>
@@ -269,7 +269,7 @@ export function ShopPage({ queryString, navigate }: ShopPageProps) {
         {/* Product Grid */}
         <div className="lg:col-span-9">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div key={n} className="space-y-3 animate-pulse">
                   <div className="aspect-[4/3] bg-surface" />
@@ -296,7 +296,7 @@ export function ShopPage({ queryString, navigate }: ShopPageProps) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} navigate={navigate} />
               ))}

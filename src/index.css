@@ -83,8 +83,8 @@ select:focus {
 
 /* ==========================================================================
    Shared motion system
-   Scroll reveal and stagger follow the reference's 0.6s
-   cubic-bezier(0.22, 1, 0.36, 1) translateY(24px) behaviour.
+   Scroll reveal and stagger follow the reference's 0.8s ease-out
+   translateY(40px) behaviour.
    ========================================================================== */
 html {
   scroll-behavior: smooth;
@@ -113,14 +113,14 @@ html.js-anim [data-reveal] {
 }
 
 html.js-anim [data-reveal][data-revealed] {
-  animation: anim-reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: anim-reveal-up 0.8s ease-out both;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
 @keyframes anim-reveal-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(40px);
   }
   to {
     opacity: 1;
@@ -504,5 +504,175 @@ img[data-float] {
 @media (max-width: 767px) {
   .page-bg__flames {
     opacity: 0.58;
+  }
+}
+
+/* ==========================================================================
+   Mobile-first layout, touch targets, safe areas and reduced-data support
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+}
+
+main {
+  min-width: 0;
+}
+
+main .grid > * {
+  min-width: 0;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+.site-header {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.site-footer {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.cart-drawer {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-menu-panel {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.modal-safe {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.lightbox-safe {
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+}
+
+.hero-copy {
+  padding-bottom: max(2.5rem, calc(1.25rem + env(safe-area-inset-bottom)));
+}
+
+.mobile-menu-overlay {
+  animation: anim-menu-fade 0.2s ease-out both;
+}
+
+.mobile-menu-panel {
+  animation: anim-menu-slide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes anim-menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes anim-menu-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 640px) {
+  .hero-copy {
+    padding-bottom: 3.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  main h1.font-display {
+    font-size: clamp(1.65rem, 7.4vw, 2.5rem);
+    line-height: 1.08;
+  }
+
+  main h2.font-display.text-2xl,
+  main h2.font-display.text-3xl,
+  main h2.font-display.text-4xl {
+    font-size: clamp(1.5rem, 6.2vw, 2rem);
+    line-height: 1.12;
+  }
+
+  main h3.font-display.text-2xl {
+    font-size: clamp(1.35rem, 5.6vw, 1.75rem);
+    line-height: 1.12;
+  }
+
+  main input:not([type='checkbox']):not([type='radio']),
+  main select:not([multiple]),
+  main textarea:not([disabled]),
+  .site-header input {
+    font-size: 16px;
+  }
+
+  main button,
+  .site-header button:not([data-compact]),
+  .cart-drawer button,
+  .mobile-menu-panel a,
+  .mobile-menu-panel button,
+  .site-footer a.block {
+    min-height: 44px;
+  }
+
+  main button[aria-label],
+  .site-header button[aria-label]:not([data-compact]),
+  .cart-drawer button[aria-label] {
+    min-width: 44px;
+  }
+
+  .site-footer a.block {
+    display: flex;
+    align-items: center;
+  }
+
+  main label.cursor-pointer {
+    min-height: 44px;
+  }
+
+  .home-sections__bg,
+  .page-bg__image {
+    background-position: center top;
+  }
+}
+
+/* Save-Data: skip decorative glows, floats and reveal motion. */
+html.save-data .home-flames,
+html.save-data .page-bg__flames,
+html.save-data .home-sections__bg,
+html.save-data .page-bg__image {
+  display: none;
+}
+
+html.save-data [data-float],
+html.save-data .page-enter {
+  animation: none !important;
+}
+
+html.save-data [data-reveal] {
+  opacity: 1 !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-data: reduce) {
+  .home-flames,
+  .page-bg__flames {
+    display: none;
   }
 }

@@ -3,6 +3,7 @@ import { LogOut, Package, User as UserIcon } from 'lucide-react';
 import type { Order, Product } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { PageBackground } from '../components/PageBackground';
 
 interface AccountPageProps {
   navigate: (path: string) => void;
@@ -64,7 +65,8 @@ export function AccountPage({ navigate }: AccountPageProps) {
 
   if (!user) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16">
+      <PageBackground>
+        <div className="max-w-md mx-auto px-4 py-16">
         <div className="bg-surface border border-primary/40 p-8 space-y-6">
           <div className="flex border-b border-primary/40">
             <button
@@ -157,12 +159,14 @@ export function AccountPage({ navigate }: AccountPageProps) {
             </button>
           </form>
         </div>
-      </div>
+        </div>
+      </PageBackground>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <PageBackground>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-primary/40 pb-6">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 bg-accent text-bg flex items-center justify-center">
@@ -249,7 +253,7 @@ export function AccountPage({ navigate }: AccountPageProps) {
                       Placed on {ord.created_at.slice(0, 10)} · {ord.payment_method.toUpperCase()}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="text-xs font-medium uppercase px-2.5 py-1 bg-surface text-ink">
                       {ord.order_status.replace('_', ' ')}
                     </span>
@@ -288,12 +292,13 @@ export function AccountPage({ navigate }: AccountPageProps) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12">
           {wishlistProducts.map((p) => (
             <ProductCard key={p.id} product={p} navigate={navigate} />
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </PageBackground>
   );
 }

@@ -28,6 +28,15 @@ function AppRouter() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    if (connection?.saveData) {
+      document.documentElement.classList.add('save-data');
+    }
+  }, []);
+
   const navigate = useCallback((path: string) => {
     if (path === window.location.pathname + window.location.search) {
       window.scrollTo({ top: 0, behavior: 'smooth' });

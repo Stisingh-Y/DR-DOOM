@@ -40,7 +40,7 @@ export function CollectionsPage({ navigate }: CollectionsPageProps) {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-8">
           {[1, 2, 3].map((n) => (
             <div key={n} className="h-24 bg-surface border border-primary/40 animate-pulse" />
           ))}
@@ -60,24 +60,24 @@ export function CollectionsPage({ navigate }: CollectionsPageProps) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-8">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-8">
           {categories.map((category) => (
             <button
               key={category}
               type="button"
               onClick={() => navigate(`/shop?category=${encodeURIComponent(category)}`)}
               data-hover-lift
-              className="group flex items-center justify-between gap-4 px-5 py-6 bg-surface border border-primary/40 text-left hover:border-accent transition-colors"
+              className="group flex items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-5 sm:py-6 bg-surface border border-primary/40 text-left hover:border-accent transition-colors"
             >
-              <span>
+              <span className="min-w-0">
                 <span className="block text-xs uppercase tracking-widest text-muted">
                   Collection
                 </span>
-                <span className="mt-1 block font-display text-xl font-semibold text-ink group-hover:text-accent transition-colors">
+                <span className="mt-1 block font-display text-base sm:text-xl font-semibold text-ink group-hover:text-accent transition-colors">
                   {category}
                 </span>
               </span>
-              <ArrowRight className="w-5 h-5 shrink-0 text-muted group-hover:text-accent transition-colors" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-muted group-hover:text-accent transition-colors" />
             </button>
           ))}
         </div>

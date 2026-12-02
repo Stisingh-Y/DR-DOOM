@@ -13,6 +13,7 @@ import {
 import type { CourierOption, Product, Review, SizeCode } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { PageBackground } from '../components/PageBackground';
 
 interface ProductDetailPageProps {
   slug: string;
@@ -88,36 +89,40 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 animate-pulse">
-          <div className="lg:col-span-7 aspect-[4/3] bg-surface" />
-          <div className="lg:col-span-5 space-y-4">
-            <div className="h-6 w-32 bg-surface" />
-            <div className="h-10 w-3/4 bg-surface" />
-            <div className="h-24 w-full bg-surface" />
+      <PageBackground>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 animate-pulse">
+            <div className="lg:col-span-7 aspect-[4/3] bg-surface" />
+            <div className="lg:col-span-5 space-y-4">
+              <div className="h-6 w-32 bg-surface" />
+              <div className="h-10 w-3/4 bg-surface" />
+              <div className="h-24 w-full bg-surface" />
+            </div>
           </div>
         </div>
-      </div>
+      </PageBackground>
     );
   }
 
   if (!product) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-24 text-center space-y-4">
-        <h1 className="font-display text-2xl font-semibold text-ink">
-          Product not found
-        </h1>
-        <p className="text-sm text-muted">
-          This piece may have been disabled or removed from the catalog.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/shop')}
-          className="px-6 py-3 bg-accent text-bg text-sm font-medium"
-        >
-          Return to Shop
-        </button>
-      </div>
+      <PageBackground>
+        <div className="max-w-3xl mx-auto px-4 py-24 text-center space-y-4">
+          <h1 className="font-display text-2xl font-semibold text-ink">
+            Product not found
+          </h1>
+          <p className="text-sm text-muted">
+            This piece may have been disabled or removed from the catalog.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="px-6 py-3 bg-accent text-bg text-sm font-medium"
+          >
+            Return to Shop
+          </button>
+        </div>
+      </PageBackground>
     );
   }
 
@@ -224,7 +229,9 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
   const mainImage = product.images[activeImageIdx] || product.images[0] || '';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <>
+      <PageBackground>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       {/* Breadcrumb */}
       <nav className="text-xs text-muted mb-8 flex items-center gap-2">
         <a
@@ -249,7 +256,7 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
           Shop
         </a>
         <span>/</span>
-        <span className="text-ink font-medium truncate">{product.name}</span>
+        <span className="text-ink font-medium truncate min-w-0">{product.name}</span>
       </nav>
 
       {/* Main Split Module */}
@@ -272,6 +279,7 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
                 src={mainImage}
                 alt={product.name}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 style={
                   zoomOrigin
                     ? {
@@ -313,6 +321,8 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
                     src={img}
                     alt={`${product.name} view ${idx + 1}`}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </button>
@@ -640,7 +650,7 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
           <h2 className="font-display text-2xl font-semibold text-ink mb-8">
             Related Pieces
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} navigate={navigate} />
             ))}
@@ -648,11 +658,15 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
         </section>
       )}
 
+      </div>
+      </PageBackground>
+
       {/* Lightbox Modal */}
       {lightboxOpen && mainImage && (
         <div
+          data-no-reveal
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-6 cursor-zoom-out"
+          className="lightbox-safe fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-6 cursor-zoom-out"
         >
           <button
             type="button"
@@ -670,6 +684,6 @@ export function ProductDetailPage({ slug, navigate }: ProductDetailPageProps) {
           />
         </div>
       )}
-    </div>
+    </>
   );
 }

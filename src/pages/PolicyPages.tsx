@@ -210,7 +210,8 @@ export function PolicyPage({
   const page = content[type];
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+    <PageBackground>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <div className="border-b border-primary/40 pb-6">
         <p className="text-xs uppercase tracking-widest text-muted mb-2">Legal & Care</p>
         <h1 className="font-display text-3xl font-semibold text-ink">{page.title}</h1>
@@ -225,6 +226,7 @@ export function PolicyPage({
           </section>
         ))}
       </div>
-    </div>
+      </div>
+    </PageBackground>
   );
 }

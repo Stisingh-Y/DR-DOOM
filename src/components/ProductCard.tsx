@@ -60,6 +60,8 @@ export function ProductCard({ product, navigate }: ProductCardProps) {
             src={activeImg}
             alt={product.name}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
@@ -125,8 +127,8 @@ export function ProductCard({ product, navigate }: ProductCardProps) {
           )}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-[15px] font-semibold text-ink leading-snug group-hover:underline decoration-primary underline-offset-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+          <h3 className="text-[15px] font-semibold text-ink leading-snug group-hover:underline decoration-primary underline-offset-4 min-w-0">
             {product.name}
           </h3>
           <div className="flex items-baseline gap-2 shrink-0 font-mono-tabular text-sm">

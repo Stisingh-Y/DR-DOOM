@@ -39,22 +39,52 @@ export function HomePage({ navigate }: HomePageProps) {
     video.setAttribute('muted', '');
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    let inView = true;
+
+    const updatePreload = () => {
+      if (connection?.saveData) {
+        video.preload = 'none';
+        video.removeAttribute('autoplay');
+        return;
+      }
+      video.preload = window.matchMedia('(max-width: 767px)').matches ? 'metadata' : 'auto';
+    };
 
     const syncPlayback = () => {
-      if (motionQuery.matches || document.hidden) {
+      if (motionQuery.matches || document.hidden || connection?.saveData || !inView) {
         video.pause();
         return;
       }
       video.play().catch(() => {});
     };
 
+    updatePreload();
     syncPlayback();
+
+    let observer: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          syncPlayback();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(video);
+    }
+
     document.addEventListener('visibilitychange', syncPlayback);
     motionQuery.addEventListener('change', syncPlayback);
+    window.addEventListener('resize', updatePreload);
 
     return () => {
+      observer?.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
       motionQuery.removeEventListener('change', syncPlayback);
+      window.removeEventListener('resize', updatePreload);
     };
   }, []);
 
@@ -120,31 +150,32 @@ export function HomePage({ navigate }: HomePageProps) {
     }
   };
 
-  const heroImage = '/hero.jpg';
+  const heroImage = '/hero-poster.jpg';
   const promoImage =
     settings?.promo_image || '/src/assets/images/promo_atelier_fabric_1795155417513.jpg';
 
   return (
     <div>
       {/* 1. Architectural Hero Banner */}
-      <section className="relative w-full min-h-[560px] sm:min-h-[620px] lg:min-h-[660px] bg-[#050706] overflow-hidden flex flex-col justify-end">
+      <section className="hero-section relative w-full min-h-[calc(100svh-var(--header-height,64px))] sm:min-h-[620px] lg:min-h-[660px] bg-[#050706] overflow-hidden flex flex-col justify-end">
         <video
           ref={heroVideoRef}
           autoPlay
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={heroImage}
           aria-hidden="true"
-          className="hero-video absolute inset-0 z-0 w-full h-full object-cover object-[50%_30%] sm:object-center"
+          className="hero-video absolute inset-0 z-0 w-full h-full object-cover object-[56%_38%] sm:object-center"
           style={{ filter: 'brightness(1.15) saturate(1.2)' }}
         >
           <source src="/hero.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/90 via-black/45 to-transparent" />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/50 to-black/20 md:hidden" />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-14">
+        <div className="hero-copy relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-14">
           <div className="max-w-xl space-y-4">
             <p className="text-xs font-medium tracking-widest uppercase text-muted/70">
               LIMITED DOOMSDAY DROP
@@ -207,7 +238,7 @@ export function HomePage({ navigate }: HomePageProps) {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 pt-10">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 pt-10">
             {[1, 2, 3].map((n) => (
               <div key={n} className="space-y-3 animate-pulse">
                 <div className="aspect-[4/3] bg-surface" />
@@ -234,7 +265,7 @@ export function HomePage({ navigate }: HomePageProps) {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 pt-10">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12 pt-10">
             {displayedProducts.slice(0, 6).map((product) => (
               <ProductCard key={product.id} product={product} navigate={navigate} />
             ))}
@@ -262,6 +293,8 @@ export function HomePage({ navigate }: HomePageProps) {
                 src={promoImage}
                 alt="Heavyweight cotton jersey stack"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -284,7 +317,7 @@ export function HomePage({ navigate }: HomePageProps) {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                   Browse by Fit Collection
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   {(categories.length > 0
                     ? categories
                     : ['Boxy Fit', 'Oversized', 'Heavyweight Crew']

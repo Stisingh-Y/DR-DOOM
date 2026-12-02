@@ -22,7 +22,7 @@ const MAX_STAGGER_STEPS = 5;
 
 function shouldReveal(el: HTMLElement): boolean {
   if (el.hasAttribute('data-reveal') || el.hasAttribute('data-float')) return false;
-  if (el.closest('[data-no-reveal]')) return false;
+  if (el.closest('[data-no-reveal]') || el.closest('[data-float]')) return false;
 
   const article = el.closest('article');
   if (article && article !== el) return false;
@@ -39,6 +39,10 @@ function shouldReveal(el: HTMLElement): boolean {
 function setupScrollAnimations(): () => void {
   if (typeof window === 'undefined') return () => {};
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  if (connection?.saveData) return () => {};
   if (!('IntersectionObserver' in window)) return () => {};
 
   const root = document.documentElement;

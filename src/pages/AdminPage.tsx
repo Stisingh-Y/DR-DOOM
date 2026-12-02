@@ -967,6 +967,8 @@ export function AdminPage({ navigate }: AdminPageProps) {
                           <img
                             src={p.images[0] || ''}
                             alt={p.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-10 h-10 object-cover bg-surface border border-primary/40 shrink-0"
                           />
                           <div>

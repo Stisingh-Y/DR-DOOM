@@ -199,7 +199,10 @@ export function AdminProductModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+    <div
+      data-no-reveal
+      className="modal-safe fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+    >
       <div className="bg-surface border border-primary/40 w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
         <div className="px-6 py-4 border-b border-primary/40 flex items-center justify-between shrink-0">
           <h2 className="font-display text-lg font-semibold text-ink">
@@ -332,6 +335,8 @@ export function AdminProductModal({
                     <img
                       src={url}
                       alt={`Product ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <button

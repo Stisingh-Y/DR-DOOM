@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Lock, Tag, Truck } from 'lucide-react';
 import type { CourierOption, Order, PaymentMethod } from '../types';
 import { useStore } from '../context/StoreContext';
+import { PageBackground } from '../components/PageBackground';
 
 interface CheckoutPageProps {
   navigate: (path: string) => void;
@@ -258,7 +259,8 @@ export function CheckoutPage({ navigate }: CheckoutPageProps) {
 
   if (confirmedOrder) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+      <PageBackground>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-surface border border-primary/40 p-8 sm:p-10 space-y-6">
           <div className="flex items-start gap-4">
             <CheckCircle2 className="w-8 h-8 text-accent shrink-0 mt-0.5" />
@@ -338,25 +340,28 @@ export function CheckoutPage({ navigate }: CheckoutPageProps) {
             </button>
           </div>
         </div>
-      </div>
+        </div>
+      </PageBackground>
     );
   }
 
   if (cart.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
-        <h1 className="font-display text-2xl font-semibold text-ink">Your bag is empty</h1>
-        <p className="text-sm text-muted">
-          Add T-shirts to your shopping bag before proceeding to checkout.
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate('/shop')}
-          className="px-6 py-3 bg-accent text-bg text-sm font-medium"
-        >
-          Browse T-Shirts
-        </button>
-      </div>
+      <PageBackground>
+        <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
+          <h1 className="font-display text-2xl font-semibold text-ink">Your bag is empty</h1>
+          <p className="text-sm text-muted">
+            Add T-shirts to your shopping bag before proceeding to checkout.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="px-6 py-3 bg-accent text-bg text-sm font-medium"
+          >
+            Browse T-Shirts
+          </button>
+        </div>
+      </PageBackground>
     );
   }
 
@@ -393,15 +398,16 @@ export function CheckoutPage({ navigate }: CheckoutPageProps) {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="pb-8 border-b border-primary/40 flex items-center justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted mb-1">
+    <PageBackground>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="pb-8 border-b border-primary/40 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs uppercase tracking-widest text-muted mb-1 truncate">
             {user ? `Signed in as ${user.email}` : 'Guest Checkout'} · Prepaid Only
           </p>
           <h1 className="font-display text-3xl font-semibold text-ink">Checkout</h1>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-muted">
+        <div className="flex items-center gap-1.5 text-xs text-muted shrink-0">
           <Lock className="w-3.5 h-3.5" />
           <span>Razorpay Secured</span>
         </div>
@@ -602,6 +608,8 @@ export function CheckoutPage({ navigate }: CheckoutPageProps) {
                       src={item.image}
                       alt={item.name}
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-14 h-14 object-cover bg-surface border border-primary/40 shrink-0"
                     />
                     <div className="flex-1 min-w-0">
@@ -695,6 +703,7 @@ export function CheckoutPage({ navigate }: CheckoutPageProps) {
           </div>
         </aside>
       </form>
-    </div>
+      </div>
+    </PageBackground>
   );
 }

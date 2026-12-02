@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Package, RotateCcw, Search, Truck } from 'lucide-react';
 import type { OrderItem, OrderStatus, PaymentMethod, PaymentStatus, TrackingScan } from '../types';
 import { useStore } from '../context/StoreContext';
+import { PageBackground } from '../components/PageBackground';
 
 interface TrackOrderPageProps {
   queryString: string;
@@ -122,7 +123,8 @@ export function TrackOrderPage({ queryString }: TrackOrderPageProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+    <PageBackground>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <div className="space-y-2 border-b border-primary/40 pb-6">
         <p className="text-xs uppercase tracking-widest text-muted">Shiprocket Live Tracking</p>
         <h1 className="font-display text-3xl font-semibold text-ink">
@@ -358,6 +360,7 @@ export function TrackOrderPage({ queryString }: TrackOrderPageProps) {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </PageBackground>
   );
 }

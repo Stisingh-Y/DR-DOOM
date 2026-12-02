@@ -30,7 +30,7 @@ export function CartDrawer({ navigate }: CartDrawerProps) {
         onClick={() => setCartOpen(false)}
         className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity"
       />
-      <aside className="relative z-10 w-full max-w-md bg-surface h-full flex flex-col border-l border-primary/40 shadow-2xl">
+      <aside className="cart-drawer relative z-10 w-full max-w-md bg-surface h-full flex flex-col border-l border-primary/40 shadow-2xl">
         <div className="px-6 py-5 border-b border-primary/40 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-4 h-4 text-ink" />
@@ -102,6 +102,8 @@ export function CartDrawer({ navigate }: CartDrawerProps) {
                     src={item.image}
                     alt={item.name}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-20 object-cover bg-surface border border-primary/40 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
