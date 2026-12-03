@@ -8,7 +8,6 @@ import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CustomTShirtPage } from './pages/CustomTShirtPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
 import { AccountPage } from './pages/AccountPage';
@@ -56,8 +55,6 @@ function AppRouter() {
     content = <ShopPage queryString={queryString} navigate={navigate} />;
   } else if (pathname === '/collection' || pathname === '/collections') {
     content = <CollectionsPage navigate={navigate} />;
-  } else if (pathname === '/custom-tshirt') {
-    content = <CustomTShirtPage navigate={navigate} />;
   } else if (pathname.startsWith('/product/')) {
     const slug = pathname.replace('/product/', '');
     content = <ProductDetailPage slug={slug} navigate={navigate} />;

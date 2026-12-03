@@ -25,7 +25,6 @@ export function Header({ currentPath, navigate }: HeaderProps) {
     { label: 'Home', path: '/' },
     { label: 'Shop', path: '/shop' },
     { label: 'Collection', path: '/collection' },
-    { label: 'Custom T-Shirt', path: '/custom-tshirt' },
     { label: 'Contact', path: '/contact' },
   ];
 
@@ -132,7 +131,7 @@ export function Header({ currentPath, navigate }: HeaderProps) {
           </a>
         </div>
 
-        {/* Zone 2: 5 Single-Line Nav Links */}
+        {/* Zone 2: Single-Line Nav Links */}
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
           {navItems.map((item) => {
             const isActive = activePath === item.path;

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import type { Product } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
@@ -9,26 +9,28 @@ interface HomePageProps {
   navigate: (path: string) => void;
 }
 
-interface FeaturedReview {
-  id: number;
-  customer_name: string;
-  rating: number;
-  comment: string;
-  product_name?: string;
-  product_slug?: string;
-}
+const HERO_SOUND_KEY = 'doomsday-hero-sound';
 
 export function HomePage({ navigate }: HomePageProps) {
-  const { settings, notify } = useStore();
+  const { settings } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [reviews, setReviews] = useState<FeaturedReview[]>([]);
   const [activeTab, setActiveTab] = useState<'all' | 'new' | 'bestseller'>('all');
   const [loading, setLoading] = useState(true);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribing, setSubscribing] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const sectionsRef = useRef<HTMLDivElement>(null);
+  const heroInViewRef = useRef(true);
+  const soundPreferenceRef = useRef(true);
+  const soundUnlockedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      soundPreferenceRef.current = window.sessionStorage.getItem(HERO_SOUND_KEY) !== 'off';
+    } catch {
+      soundPreferenceRef.current = true;
+    }
+  }, []);
 
   useEffect(() => {
     const video = heroVideoRef.current;
@@ -56,8 +58,10 @@ export function HomePage({ navigate }: HomePageProps) {
     const syncPlayback = () => {
       if (motionQuery.matches || document.hidden || connection?.saveData || !inView) {
         video.pause();
+        video.muted = true;
         return;
       }
+      video.muted = !(soundUnlockedRef.current && soundPreferenceRef.current);
       video.play().catch(() => {});
     };
 
@@ -69,6 +73,7 @@ export function HomePage({ navigate }: HomePageProps) {
       observer = new IntersectionObserver(
         (entries) => {
           inView = entries[0]?.isIntersecting ?? true;
+          heroInViewRef.current = inView;
           syncPlayback();
         },
         { threshold: 0.05 }
@@ -85,8 +90,85 @@ export function HomePage({ navigate }: HomePageProps) {
       document.removeEventListener('visibilitychange', syncPlayback);
       motionQuery.removeEventListener('change', syncPlayback);
       window.removeEventListener('resize', updatePreload);
+      video.muted = true;
     };
   }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    const onFirstInteraction = (event: Event) => {
+      const target = event.target as Element | null;
+      cleanup();
+      if (target?.closest('[data-hero-sound-control]')) return;
+      if (!soundPreferenceRef.current) return;
+
+      soundUnlockedRef.current = true;
+      if (heroInViewRef.current) video.muted = false;
+      setSoundOn(true);
+      try {
+        window.sessionStorage.setItem(HERO_SOUND_KEY, 'on');
+      } catch {
+        /* session storage unavailable */
+      }
+    };
+
+    const cleanup = () => {
+      document.removeEventListener('pointerdown', onFirstInteraction, true);
+      document.removeEventListener('keydown', onFirstInteraction, true);
+    };
+
+    document.addEventListener('pointerdown', onFirstInteraction, true);
+    document.addEventListener('keydown', onFirstInteraction, true);
+
+    return cleanup;
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    const muteOnExit = () => {
+      video.muted = true;
+    };
+
+    window.addEventListener('pagehide', muteOnExit);
+    window.addEventListener('beforeunload', muteOnExit);
+
+    return () => {
+      window.removeEventListener('pagehide', muteOnExit);
+      window.removeEventListener('beforeunload', muteOnExit);
+      video.muted = true;
+    };
+  }, []);
+
+  const toggleHeroSound = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    if (video.muted) {
+      soundPreferenceRef.current = true;
+      soundUnlockedRef.current = true;
+      video.muted = false;
+      video.play().catch(() => {});
+      setSoundOn(true);
+      try {
+        window.sessionStorage.setItem(HERO_SOUND_KEY, 'on');
+      } catch {
+        /* session storage unavailable */
+      }
+    } else {
+      soundPreferenceRef.current = false;
+      video.muted = true;
+      setSoundOn(false);
+      try {
+        window.sessionStorage.setItem(HERO_SOUND_KEY, 'off');
+      } catch {
+        /* session storage unavailable */
+      }
+    }
+  };
 
   useEffect(() => {
     const node = sectionsRef.current;
@@ -105,15 +187,12 @@ export function HomePage({ navigate }: HomePageProps) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch('/api/products').then((r) => r.json()),
-      fetch('/api/reviews/featured').then((r) => r.json()),
-    ])
-      .then(([prodData, revData]) => {
+    fetch('/api/products')
+      .then((r) => r.json())
+      .then((prodData) => {
         if (!active) return;
         setProducts(prodData.products || []);
         setCategories(prodData.categories || []);
-        setReviews(revData.reviews || []);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -128,27 +207,6 @@ export function HomePage({ navigate }: HomePageProps) {
     if (activeTab === 'bestseller') return p.is_best_seller;
     return true;
   });
-
-  const handleNewsletter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribing(true);
-    try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newsletterEmail }),
-      });
-      const data = (await res.json()) as { error?: string; message?: string };
-      if (!res.ok) throw new Error(data.error || 'Failed to subscribe');
-      notify(data.message || 'Subscribed.', 'success');
-      setNewsletterEmail('');
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Subscription failed', 'error');
-    } finally {
-      setSubscribing(false);
-    }
-  };
 
   const heroImage = '/hero-poster.jpg';
   const promoImage =
@@ -174,6 +232,18 @@ export function HomePage({ navigate }: HomePageProps) {
         </video>
         <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/90 via-black/45 to-transparent" />
         <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/50 to-black/20 md:hidden" />
+
+        <button
+          type="button"
+          onClick={toggleHeroSound}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Turn hero video sound off' : 'Turn hero video sound on'}
+          data-hero-sound-control
+          className="hero-sound-toggle absolute top-3 right-3 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/55 px-3.5 py-2 text-sm font-medium text-ink backdrop-blur-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39E58C]"
+        >
+          {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          <span>{soundOn ? 'Sound On' : 'Sound Off'}</span>
+        </button>
 
         <div className="hero-copy relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 sm:pb-14">
           <div className="max-w-xl space-y-4">
@@ -339,90 +409,6 @@ export function HomePage({ navigate }: HomePageProps) {
           </div>
         </div>
       </section>
-
-      {/* 4. Customer Reviews & Newsletter */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-7 space-y-8">
-            <div>
-              <p className="text-xs uppercase tracking-widest text-muted mb-2">
-                Verified Impressions
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
-                Worn across India.
-              </h2>
-            </div>
-
-            {reviews.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {reviews.slice(0, 4).map((rev) => (
-                  <div
-                    key={rev.id}
-                    data-hover-lift
-                    className="p-6 bg-surface border border-primary/40 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-1 text-ink">
-                        {Array.from({ length: rev.rating }).map((_, idx) => (
-                          <Star key={idx} className="w-3.5 h-3.5 fill-accent" />
-                        ))}
-                      </div>
-                      <p className="text-sm text-muted leading-relaxed">“{rev.comment}”</p>
-                    </div>
-                    <div className="text-xs text-muted pt-2 border-t border-primary/20">
-                      <span className="font-medium text-ink">{rev.customer_name}</span>
-                      {rev.product_name && (
-                        <>
-                          <span aria-hidden="true"> · </span>
-                          <span>{rev.product_name}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted">
-                Customer reviews appear here as buyers rate their orders.
-              </p>
-            )}
-          </div>
-
-          <div className="lg:col-span-5 bg-surface text-ink border border-primary/40 p-8 sm:p-10 flex flex-col justify-between">
-            <div className="space-y-3">
-              <p className="text-xs uppercase tracking-widest text-muted">Studio Dispatch</p>
-              <h3 className="font-display text-2xl font-semibold tracking-tight text-balance">
-                First access to small-batch drops and restocks.
-              </h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Receive restock alerts and early access codes. Zero spam—strictly garment releases.
-              </p>
-            </div>
-
-            <form onSubmit={handleNewsletter} className="mt-8 space-y-3">
-              <label htmlFor="newsletter-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="you@domain.com"
-                className="w-full px-4 py-3 bg-bg border border-primary/40 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-accent"
-              />
-              <button
-                type="submit"
-                disabled={subscribing}
-                className="w-full py-3 bg-accent text-bg text-sm font-semibold hover:bg-accent/90 hover:shadow-[0_0_22px_#39E58C59] transition-colors disabled:opacity-60"
-              >
-                {subscribing ? 'Subscribing...' : 'Join Dispatch List'}
-              </button>
-            </form>
-          </div>
-        </div>
-          </section>
         </div>
       </div>
     </div>
