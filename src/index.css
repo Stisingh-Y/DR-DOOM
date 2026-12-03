@@ -99,11 +99,32 @@ body {
   navigation: auto;
 }
 
-/* Hero video: crop the letterbox baked into the source clip so the
-   footage fills the hero without stretching. Falls back to the full
-   frame with object-fit: cover on browsers without object-view-box. */
+/* Hero video: crop the letterbox baked into the source so the footage
+   fills the hero without stretching. Start on the plain dark section
+   background, then fade in once the clip can play. Falls back to
+   object-fit: cover without object-view-box. */
 .hero-video {
   object-view-box: inset(12.7% 0 12.8% 0);
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.hero-video.is-ready {
+  opacity: 1;
+}
+
+.hero-poster {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+
+  .hero-poster {
+    display: block;
+  }
 }
 
 /* Hidden state is applied only after JS has successfully installed
@@ -561,7 +582,9 @@ svg {
 }
 
 .hero-copy {
-  padding-bottom: max(2.5rem, calc(1.25rem + env(safe-area-inset-bottom)));
+  padding-bottom: calc(
+    var(--header-height, 64px) + max(2.5rem, calc(1.25rem + env(safe-area-inset-bottom)))
+  );
 }
 
 .mobile-menu-overlay {
@@ -593,7 +616,7 @@ svg {
 
 @media (min-width: 640px) {
   .hero-copy {
-    padding-bottom: 3.5rem;
+    padding-bottom: calc(var(--header-height, 64px) + 3.5rem);
   }
 }
 

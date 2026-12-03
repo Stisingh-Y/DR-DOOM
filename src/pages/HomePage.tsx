@@ -18,6 +18,7 @@ export function HomePage({ navigate }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'new' | 'bestseller'>('all');
   const [loading, setLoading] = useState(true);
   const [soundOn, setSoundOn] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const sectionsRef = useRef<HTMLDivElement>(null);
   const heroInViewRef = useRef(true);
@@ -65,6 +66,10 @@ export function HomePage({ navigate }: HomePageProps) {
       video.play().catch(() => {});
     };
 
+    const handleCanPlay = () => {
+      syncPlayback();
+    };
+
     updatePreload();
     syncPlayback();
 
@@ -83,12 +88,14 @@ export function HomePage({ navigate }: HomePageProps) {
 
     document.addEventListener('visibilitychange', syncPlayback);
     motionQuery.addEventListener('change', syncPlayback);
+    video.addEventListener('canplay', handleCanPlay);
     window.addEventListener('resize', updatePreload);
 
     return () => {
       observer?.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
       motionQuery.removeEventListener('change', syncPlayback);
+      video.removeEventListener('canplay', handleCanPlay);
       window.removeEventListener('resize', updatePreload);
       video.muted = true;
     };
@@ -215,7 +222,13 @@ export function HomePage({ navigate }: HomePageProps) {
   return (
     <div>
       {/* 1. Architectural Hero Banner */}
-      <section className="hero-section relative w-full min-h-[calc(100svh-var(--header-height,64px))] sm:min-h-[620px] lg:min-h-[660px] bg-[#050706] overflow-hidden flex flex-col justify-end">
+      <section className="hero-section relative w-full min-h-[100svh] bg-[#050706] overflow-hidden flex flex-col justify-end">
+        <img
+          src={heroImage}
+          alt=""
+          aria-hidden="true"
+          className="hero-poster absolute inset-0 z-0 w-full h-full object-cover object-[36%_center] md:object-center"
+        />
         <video
           ref={heroVideoRef}
           autoPlay
@@ -225,7 +238,11 @@ export function HomePage({ navigate }: HomePageProps) {
           preload="metadata"
           poster={heroImage}
           aria-hidden="true"
-          className="hero-video absolute inset-0 z-0 w-full h-full object-cover object-[56%_38%] sm:object-center"
+          onCanPlay={() => setHeroReady(true)}
+          onPlaying={() => setHeroReady(true)}
+          className={`hero-video absolute inset-0 z-0 w-full h-full object-cover object-center ${
+            heroReady ? 'is-ready' : ''
+          }`}
           style={{ filter: 'brightness(1.15) saturate(1.2)' }}
         >
           <source src="/hero.mp4" type="video/mp4" />
